@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dual Operations Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #0c121e;
+      --bg-panel: #131d2e;
+      --bg-header: #101826;
+      --border-subtle: #1e2c44;
+      --border-highlight: #2c3f5f;
+      --text-main: #e2e8f0;
+      --text-muted: #8ca3ba;
+      --accent-sage: #4e9a86;
+      --accent-indigo: #6272a4;
+      --status-active: #34d399;
+      --status-warn: #f59e0b;
+      --header-height: 52px;
+      --pane-header-height: 42px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Primary Navigation Bar */
+    .topbar {
+      height: var(--header-height);
+      min-height: var(--header-height);
+      background-color: var(--bg-header);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--status-active);
+      border-radius: 50%;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.4);
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .split-selector {
+      display: flex;
+      background: var(--bg-panel);
+      padding: 3px;
+      border-radius: 7px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .split-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .split-btn.active {
+      background: var(--border-highlight);
+      color: #fff;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .action-btn:hover {
+      background-color: var(--border-highlight);
+    }
+
+    /* Split Frame Workspace */
+    .viewport-grid {
+      flex: 1 1 0;
+      width: 100%;
+      height: calc(100dvh - var(--header-height));
+      display: flex;
+      flex-direction: row;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .view-pane {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: var(--bg-panel);
+      transition: flex-basis 0.25s ease-out, width 0.25s ease-out;
+      overflow: hidden;
+    }
+
+    .pane-left {
+      flex: 1 1 50%;
+      width: 50%;
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .pane-right {
+      flex: 1 1 50%;
+      width: 50%;
+    }
+
+    /* Sub-header on each pane */
+    .pane-header {
+      height: var(--pane-header-height);
+      min-height: var(--pane-header-height);
+      background-color: rgba(16, 24, 38, 0.95);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      user-select: none;
+    }
+
+    .pane-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .pane-title strong {
+      color: var(--text-main);
+    }
+
+    .pane-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background-color: var(--border-subtle);
+      color: var(--text-main);
+      border-color: var(--border-highlight);
+    }
+
+    /* Frame Area & Cookie Redirect Fallback Overlay */
+    .frame-container {
+      flex: 1 1 auto;
+      width: 100%;
+      height: calc(100% - var(--pane-header-height));
+      position: relative;
+      background: #000;
+    }
+
+    .frame-container iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #fff;
+    }
+
+    /* iOS / Browser Cookie Fallback Warning Card */
+    .cookie-fallback {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      left: 16px;
+      background: rgba(19, 29, 46, 0.95);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-highlight);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      z-index: 10;
+    }
+
+    .cookie-fallback span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .cookie-fallback a {
+      background: var(--accent-sage);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .close-fallback {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 0 4px;
+    }
+
+    /* Mobile Adaptations */
+    @media (max-width: 640px) {
+      .topbar {
+        padding: 0 10px;
+      }
+      .brand span {
+        display: none;
+      }
+      .split-btn {
+        padding: 4px 6px;
+        font-size: 0.7rem;
+      }
+      .pane-title span {
+        max-width: 120px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="status-dot"></div>
+      <span>Unified Dashboard Monitor (Water)</span>
+    </div>
+
+    <div class="top-controls">
+      <div class="split-selector">
+        <button class="split-btn active" onclick="setRatio(50, 50, this)">50 / 50</button>
+        <button class="split-btn" onclick="setRatio(65, 35, this)">65 / 35</button>
+        <button class="split-btn" onclick="setRatio(35, 65, this)">35 / 65</button>
+      </div>
+      <button class="action-btn" onclick="reloadAll()">↻ Sync</button>
+    </div>
+  </header>
+
+  <main class="viewport-grid">
+    <!-- Left Pane: Netlify Web Dashboard -->
+    <section class="view-pane pane-left" id="pane-left">
+      <div class="pane-header">
+        <div class="pane-title">
+          <strong>A</strong> <span>dashboard-wtanker.netlify.app</span>
+        </div>
+        <div class="pane-actions">
+          <button class="icon-btn" title="Reload Frame" onclick="reloadFrame('frame-netlify')">↻</button>
+          <a class="icon-btn" title="Open Fullscreen External" href="https://dashboard-wtanker.netlify.app/" target="_blank" rel="noopener noreferrer">↗</a>
+        </div>
+      </div>
+      <div class="frame-container">
+        <iframe 
+          id="frame-netlify"
+          src="https://dashboard-wtanker.netlify.app/"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          sandbox="allow-scripts allow-same-origin allow-popups allow-forms">
+        </iframe>
+      </div>
+    </section>
+
+    <!-- Right Pane: Streamlit Visualizer (with embed query) -->
+    <section class="view-pane pane-right" id="pane-right">
+      <div class="pane-header">
+        <div class="pane-title">
+          <strong>B</strong> <span>graph-2026.streamlit.app</span>
+        </div>
+        <div class="pane-actions">
+          <button class="icon-btn" title="Reload Frame" onclick="reloadFrame('frame-streamlit')">↻</button>
+          <a class="icon-btn" title="Open Fullscreen External" href="https://graph-2026.streamlit.app/" target="_blank" rel="noopener noreferrer">↗</a>
+        </div>
+      </div>
+      <div class="frame-container">
+        <!-- ?embed=true tells Streamlit Cloud not to initiate the share.streamlit.io cookie redirect loop -->
+        <iframe 
+          id="frame-streamlit"
+          src="https://graph-2026.streamlit.app/?embed=true"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          sandbox="allow-scripts allow-same-origin allow-popups allow-forms">
+        </iframe>
+
+        <!-- Fallback banner for browsers strictly blocking third-party frame cookies -->
+        <div class="cookie-fallback" id="streamlit-cookie-banner">
+          <span>Stuck loading or session error?</span>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <a href="https://graph-2026.streamlit.app/" target="_blank" rel="noopener noreferrer">Launch Direct ↗</a>
+            <button class="close-fallback" onclick="document.getElementById('streamlit-cookie-banner').style.display='none'">✕</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function setRatio(leftPercent, rightPercent, btn) {
+      const leftPane = document.getElementById('pane-left');
+      const rightPane = document.getElementById('pane-right');
+      
+      leftPane.style.flexBasis = leftPercent + '%';
+      leftPane.style.width = leftPercent + '%';
+      rightPane.style.flexBasis = rightPercent + '%';
+      rightPane.style.width = rightPercent + '%';
+
+      document.querySelectorAll('.split-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function reloadFrame(frameId) {
+      const frame = document.getElementById(frameId);
+      if (frame) {
+        const currentSrc = frame.src;
+        frame.src = 'about:blank';
+        setTimeout(() => { frame.src = currentSrc; }, 50);
+      }
+    }
+
+    function reloadAll() {
+      reloadFrame('frame-netlify');
+      reloadFrame('frame-streamlit');
+    }
+  </script>
+</body>
+</html>

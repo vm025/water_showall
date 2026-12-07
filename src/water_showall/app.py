@@ -92,6 +92,8 @@ def log_visit(button_label: str) -> None:
         return
     try:
         ws = get_sheet()
+        from gspread.utils import ValueInputOption
+
         col = ws.col_values(1)
         if not col:                       # empty sheet -> write header
             ws.append_row(HEADERS)
@@ -99,7 +101,7 @@ def log_visit(button_label: str) -> None:
         serial = len(col)                 # header counts as 1, so next serial = len
         ts = datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S")
         ws.append_row([serial, get_ip(), ts, button_label],
-                      value_input_option="USER_ENTERED")
+                      value_input_option=ValueInputOption.user_entered)
     except Exception as e:
         st.session_state["log_error"] = f"{type(e).__name__}: {e}"
 
@@ -219,9 +221,9 @@ with analytics_ctx:
         with col_b:
             if st.button(LINKS["tusage"][0], key="btn_tusage"):
                 handle_click("tusage")
-        # with col_c:
-        #     if st.button(LINKS["genuse"][0], key="btn_genuse"):
-        #         handle_click("genuse")                
+        with col_c:
+            if st.button(LINKS["genuse"][0], key="btn_genuse"):
+                handle_click("genuse")                
 
     # ---- Redirect (auto-open + guaranteed fallback link) ----
     if "pending" in st.session_state:
