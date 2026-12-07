@@ -18,3 +18,6 @@ LINKS = {
 
 enabling google api:
 https://console.cloud.google.com/apis/api/drive.googleapis.com/overview?project=896311579873
+
+
+git tag -a v2.4 -m "Release version 2.4"
