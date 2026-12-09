@@ -14,10 +14,12 @@ SHEET_NAME = "visitor2water"
 IST = ZoneInfo("Asia/Kolkata")
 HEADERS = ["Serial No", "IP Address", "Timestamp (IST)", "Button Clicked"]
 
+#  "genset":    ("Genset On / Off",      "https://genset-d131-dom.streamlit.app/"),
+
 LINKS = {
     "meter":    ("Water Meter Reading",   "https://meter-oct2026.streamlit.app/"),
     "tanker":   ("Tanker Arrival",        "https://tanker-water-dom.streamlit.app/"),
-    "genset":    ("Genset On / Off",      "https://genset-d131-dom.streamlit.app/"),
+    "genset":    ("Genset On / Off",      "https://genset-dom.netlify.app/"),
 
     "bwssb":    ("Consumption (BWSSB)",   "https://graph-2026.streamlit.app/"),
     "tusage":    ("Tanker Usage",          "https://dashboard-wtanker.netlify.app/"),
